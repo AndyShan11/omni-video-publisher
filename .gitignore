@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.part
+*.log
+.DS_Store
+Thumbs.db
+publish_plan.json
+promo/work/
+promo/*.mp4
+promo/review_sheet.jpg
+examples/sample-bundle/publish_plan.json
