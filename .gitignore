@@ -6,6 +6,7 @@ __pycache__/
 Thumbs.db
 publish_plan.json
 promo/work/
+promo/apple_film/
 promo/*.mp4
 promo/review_sheet.jpg
 examples/sample-bundle/publish_plan.json

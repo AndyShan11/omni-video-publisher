@@ -389,6 +389,7 @@ def main() -> int:
     ap.add_argument("--title", default="", help="Fallback global title")
     ap.add_argument("--body", default="", help="Fallback global body")
     ap.add_argument("--tags", default="", help="Fallback comma-separated tags")
+    ap.add_argument("--url", default="", help="Optional global link URL (kept on Bilibili/X/YouTube, auto-stripped on XHS/Douyin)")
     ap.add_argument("--platforms", default=",".join(ALL_PLATFORMS), help="Comma-separated target platforms")
     ap.add_argument("--cover-3x4", dest="cover_3x4", help="Optional 3:4 vertical cover (Douyin/Xiaohongshu)")
     ap.add_argument("--cover-4x3", dest="cover_4x3", help="Optional 4:3 cover (Bilibili)")
@@ -430,7 +431,7 @@ def main() -> int:
     global_body = parsed["global"].get("body", "").strip()
     global_title = str(meta.get("title") or video_path.stem).strip()
     global_tags = clean_tags(meta.get("tags", []))
-    global_url = str(meta.get("url", "")).strip()
+    global_url = str(args.url or meta.get("url", "")).strip()
     ffmpeg = find_ffmpeg()
 
     # Auto-detect sibling covers if not explicitly specified
@@ -455,7 +456,7 @@ def main() -> int:
 
     if args.auto_covers:
         if not ffmpeg:
-            warnings.append("ffmpeg not found; cannot auto-generate missing covers.")
+            warnings.append("ffmpeg not found; run `python scripts/bootstrap.py --apply --install-ffmpeg` to auto-install bundled ffmpeg.")
         else:
             seed = c_3x4 or c_16x9 or c_4x3
             if any(p in targets for p in ("xhs", "douyin")) and not c_3x4:

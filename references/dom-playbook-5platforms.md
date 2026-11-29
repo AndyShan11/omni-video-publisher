@@ -1,6 +1,53 @@
 # 5-Platform Live DOM & Automation Playbook
 
-Verified DOM selectors, React/Vue/ProseMirror/Polymer state-injection snippets, cover upload flows, and publish checks for **all 5 platforms** using `chrome-devtools` MCP (`evaluate_script`, `upload_file`, `fill`, `type_text`, `click`, `take_snapshot`, `take_screenshot`).
+Verified DOM selectors, React/Vue/ProseMirror/Polymer state-injection snippets, history style-clone readers, cover upload flows, and publish checks for **all 5 platforms** using `chrome-devtools` MCP (`evaluate_script`, `upload_file`, `fill`, `type_text`, `click`, `take_snapshot`, `take_screenshot`).
+
+---
+
+## 0. Account History Style-Clone Readers (Read-Only)
+
+Use these snippets when the user supplies **only a video** (no `copy.md`) or asks to **"match my account's previous titles, episode numbers, descriptions, and tags"**. Always `navigate_page` to the platform's content management page first, wait for the list to render, then run `evaluate_script`:
+
+### 小红书 History Reader (`https://creator.xiaohongshu.com/new/note-manager`)
+```js
+() => {
+  const account = (document.querySelector('[class*="user-name"], [class*="account"], .name')?.innerText || '').trim();
+  const titles = Array.from(document.querySelectorAll('.note-item .title, [class*="note"] [class*="title"], a[class*="title"]'))
+    .map(el => (el.innerText || '').trim())
+    .filter(t => t.length >= 2)
+    .slice(0, 6);
+  return { platform: 'xhs', account, recent_titles: [...new Set(titles)].slice(0, 5) };
+}
+```
+
+### 抖音 History Reader (`https://creator.douyin.com/creator-micro/content/manage?tab=works`)
+```js
+() => {
+  const account = (document.querySelector('[class*="user-name"], [class*="nickname"]')?.innerText || '').trim();
+  const items = Array.from(document.querySelectorAll('[class*="info-title"], [class*="video-card"] [class*="title"], [class*="card-title"]'))
+    .map(el => (el.innerText || '').trim())
+    .filter(t => t.length >= 2)
+    .slice(0, 8);
+  return { platform: 'douyin', account, recent_titles: [...new Set(items)].slice(0, 5) };
+}
+```
+
+### B站 History Reader (`https://member.bilibili.com/platform/upload-manager/article`)
+```js
+() => {
+  const account = (document.querySelector('.name, .user-name, [class*="uname"]')?.innerText || '').trim();
+  const items = Array.from(document.querySelectorAll('.article-list-item, .bcc-card, [class*="article-card"]'))
+    .slice(0, 6)
+    .map(card => ({
+      title: (card.querySelector('.name, a[title], [class*="title"]')?.innerText || '').trim(),
+      meta: (card.innerText || '').replace(/\s+/g, ' ').slice(0, 140),
+    }))
+    .filter(x => x.title);
+  return { platform: 'bilibili', account, recent_works: items.slice(0, 5) };
+}
+```
+
+Use the returned titles & series structure (e.g. `【Series｜Topic 05】` → `【Series｜Topic 06】`, hashtags, tone, collection) to generate a structured `copy.md` before running `scripts/prepare_package.py`.
 
 ---
 
